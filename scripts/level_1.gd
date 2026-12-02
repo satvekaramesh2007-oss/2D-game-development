@@ -49,7 +49,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	if tutorial_step == TutorialStep.MOVE and player.global_position.distance_to(player_start_position) >= MOVEMENT_DISTANCE:
-		scout = _spawn_enemy("Scout", Vector2(560.0, 360.0), "Pursuer", 2, 120.0, 170.0)
+		scout = _spawn_enemy("Scout", Vector2(560.0, 360.0), "Pursuer", 3, 120.0, 170.0)
 		_set_tutorial_step(TutorialStep.DASH)
 	elif tutorial_step == TutorialStep.CHARGE and player.charge_progress >= 1.0:
 		_set_tutorial_step(TutorialStep.ATTACK)
@@ -70,6 +70,7 @@ func _spawn_enemy(
 	enemy.set("max_health", enemy_health)
 	enemy.set("speed", enemy_speed)
 	enemy.set("patrol_distance", patrol_distance)
+	enemy.set("contact_cooldown", 1.5)
 	add_child.call_deferred(enemy)
 	return enemy
 
@@ -160,11 +161,17 @@ func _on_attack_resolved(target: Node2D, damage: int, charged: bool) -> void:
 		scout_defeated = true
 		if not sentry_spawned:
 			sentry = _spawn_enemy("Sentry", Vector2(1010.0, 360.0), "Patroller", 2, 95.0, 130.0)
+			sentry.set("patrol_direction", -1.0)
 			sentry_spawned = true
 		if tutorial_step == TutorialStep.SCOUT:
 			_advance_to_sentry_objective()
 	elif target == scout and tutorial_step == TutorialStep.SCOUT:
-		tutorial_label.text = "OBJECTIVE 6 / %d  Scout hit for %d. Stay close, recharge, and attack with J." % [OBJECTIVE_COUNT, damage]
+		tutorial_label.text = "PROGRESS: %d / %d OBJECTIVES COMPLETE\nOBJECTIVE 6 / %d  Scout hit for %d. Stay close, recharge, and attack with J." % [
+			completed_objective_count,
+			OBJECTIVE_COUNT,
+			OBJECTIVE_COUNT,
+			damage,
+		]
 	elif target == sentry and target.is_queued_for_deletion():
 		sentry_defeated = true
 		if tutorial_step == TutorialStep.FOLLOWUP:
