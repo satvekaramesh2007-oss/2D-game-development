@@ -104,6 +104,10 @@ func _finish_level(victory: bool) -> void:
 		hazard.set_physics_process(false)
 		hazard.set_deferred("monitoring", false)
 
+	var hazard_director := get_node_or_null("HazardDirector")
+	if hazard_director != null:
+		hazard_director.set_process(false)
+
 	var hazard_status := get_node_or_null("HUD/HazardStatus") as Label
 	if hazard_status != null:
 		hazard_status.text = "GAUNTLET CLEARED" if victory else "RUN ENDED"

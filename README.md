@@ -44,7 +44,11 @@ damage, dash, and invulnerability behavior. Dash through a field to avoid
 damage, or take the safe routes around the marked zones. Hazard waves start
 staggered, speed up after the first enemy is defeated, and overlap after the
 second. The HUD calls out each escalation, and every new pattern starts with
-a fresh warning phase.
+a fresh warning phase. Enemy defeats progress the pattern; every 18 seconds,
+hazard timing also adapts to performance. Sustained high health with few hits
+gradually raises pressure, while low health or repeated hits eases it. Changes
+are capped between calm, steady, and pressure patterns, each retaining a
+readable warning.
 Defeat both enemies to clear Level 2. The completion panel lets you replay the
 gauntlet or return to the main arena; the Level 2 HUD's top-right button also
 returns to the main arena. If the player is defeated, the same panel offers a
