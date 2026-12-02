@@ -35,9 +35,11 @@ combat basics visible: use WASD to move, approach an enemy and stay within 180
 pixels to charge, then press J near an enemy to release the pulse.
 
 Level 2 reuses the existing player, enemies, boundaries, and combat HUD in a
-separate gauntlet arena. Red energy fields are contact hazards: touching one
-uses the player's existing damage and invulnerability behavior. Dash through
-a field to avoid damage, or take the safe routes around the marked zones.
+separate gauntlet arena. Energy fields cycle through clearly marked warning,
+active, and safe states at different rhythms; the amber warning phase gives
+players time to move. Contact with an active field uses the player's existing
+damage, dash, and invulnerability behavior. Dash through a field to avoid
+damage, or take the safe routes around the marked zones.
 
 Enemies patrol or pursue the player when they enter their detection range and
 deal contact damage. The Pulse Warrior starts with five health and has a brief

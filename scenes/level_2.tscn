@@ -47,6 +47,10 @@ position = Vector2(450, 210)
 collision_layer = 0
 collision_mask = 1
 script = ExtResource("5_hazard_script")
+warning_duration = 1.0
+active_duration = 0.8
+safe_duration = 2.2
+pattern_name = "WEST PULSE"
 
 [node name="Field" type="Polygon2D" parent="HazardWest"]
 polygon = PackedVector2Array(-110, -38, 110, -38, 110, 38, -110, 38)
@@ -61,11 +65,24 @@ closed = true
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HazardWest"]
 shape = SubResource("RectangleShape2D_hazard_west")
 
+[node name="Indicator" type="Label" parent="HazardWest"]
+offset_left = -85.0
+offset_top = -18.0
+offset_right = 85.0
+offset_bottom = 4.0
+text = "WEST PULSE: WARNING"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 12
+
 [node name="HazardCore" type="Area2D" parent="."]
 position = Vector2(640, 360)
 collision_layer = 0
 collision_mask = 1
 script = ExtResource("5_hazard_script")
+warning_duration = 2.0
+active_duration = 1.4
+safe_duration = 3.4
+pattern_name = "CORE PULSE"
 
 [node name="Field" type="Polygon2D" parent="HazardCore"]
 polygon = PackedVector2Array(-56, -56, 56, -56, 56, 56, -56, 56)
@@ -80,11 +97,24 @@ closed = true
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HazardCore"]
 shape = SubResource("RectangleShape2D_hazard_center")
 
+[node name="Indicator" type="Label" parent="HazardCore"]
+offset_left = -85.0
+offset_top = -18.0
+offset_right = 85.0
+offset_bottom = 4.0
+text = "CORE PULSE: WARNING"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 12
+
 [node name="HazardEast" type="Area2D" parent="."]
 position = Vector2(850, 510)
 collision_layer = 0
 collision_mask = 1
 script = ExtResource("5_hazard_script")
+warning_duration = 1.5
+active_duration = 0.6
+safe_duration = 1.7
+pattern_name = "EAST PULSE"
 
 [node name="Field" type="Polygon2D" parent="HazardEast"]
 polygon = PackedVector2Array(-130, -38, 130, -38, 130, 38, -130, 38)
@@ -98,6 +128,15 @@ closed = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HazardEast"]
 shape = SubResource("RectangleShape2D_hazard_east")
+
+[node name="Indicator" type="Label" parent="HazardEast"]
+offset_left = -85.0
+offset_top = -18.0
+offset_right = 85.0
+offset_bottom = 4.0
+text = "EAST PULSE: WARNING"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 12
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector2(180, 360)
@@ -145,7 +184,7 @@ offset_left = 24.0
 offset_top = 120.0
 offset_right = 1200.0
 offset_bottom = 168.0
-text = "WASD: Move    SPACE: Dash    J: Pulse    Stay near enemies to charge\nAvoid red hazard fields or dash through them."
+text = "WASD: Move    SPACE: Dash    J: Pulse    Stay near enemies to charge\nHazards: amber = warning, red = active, blue = safe. Avoid active fields or dash through."
 theme_override_colors/font_color = Color(0.68, 0.76, 0.9, 1)
 
 [node name="Combat" type="Label" parent="HUD"]
