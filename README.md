@@ -15,15 +15,20 @@ character states. No third-party addons or external dependencies are required.
    - **Space** — dash in the current movement direction (or facing direction).
    - **J** — send out a short-range pulse.
 
-The pulse detects bodies in the `damageable` group that implement
+Enemies patrol or pursue the player when they enter their detection range and
+deal contact damage. The Pulse Warrior starts with five health and has a brief
+invulnerability window after being hit; a dash also avoids contact damage.
+The HUD shows remaining health. Use the pulse to damage enemies (pursuers take
+two hits, while the patroller takes three). The pulse detects bodies in the
+`damageable` group that implement
 `take_damage(amount)`. The player scene emits `pulse_hit(target)` when a target
 is hit.
 
 ## Project layout
 
 - `project.godot` — application, viewport, rendering, and input settings.
-- `scenes/` — main arena, player, and collision-boundary scenes.
-- `scripts/` — player movement, abilities, and procedural animation.
+- `scenes/` — main arena, player, enemy, and collision-boundary scenes.
+- `scripts/` — player movement, abilities, health, enemy behavior, and HUD.
 - `assets/art/` — sprites, textures, and other visual assets.
 - `assets/audio/` — sound effects and music.
 - `assets/fonts/` — font files.

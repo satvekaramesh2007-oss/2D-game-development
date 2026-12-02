@@ -1,9 +1,12 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/boundaries.tscn" id="2_boundaries"]
+[ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="3_enemy"]
+[ext_resource type="Script" path="res://scripts/main.gd" id="4_main_script"]
 
 [node name="Main" type="Node2D"]
+script = ExtResource("4_main_script")
 
 [node name="Background" type="Polygon2D" parent="."]
 polygon = PackedVector2Array(0, 0, 1280, 0, 1280, 720, 0, 720)
@@ -12,12 +15,31 @@ color = Color(0.055, 0.075, 0.12, 1)
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector2(640, 360)
 
+[node name="Pursuer" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(290, 190)
+
+[node name="Patroller" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(970, 530)
+movement_style = "Patroller"
+speed = 145.0
+patrol_distance = 210.0
+max_health = 3
+
 [node name="Boundaries" parent="." instance=ExtResource("2_boundaries")]
 
-[node name="Instructions" type="Label" parent="."]
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Health" type="Label" parent="HUD"]
 offset_left = 24.0
 offset_top = 24.0
-offset_right = 900.0
-offset_bottom = 64.0
-text = "PULSE WARRIOR  |  WASD: Move    SPACE: Dash    J: Pulse"
+offset_right = 320.0
+offset_bottom = 56.0
 theme_override_colors/font_color = Color(0.85, 0.9, 1, 1)
+
+[node name="Instructions" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 58.0
+offset_right = 1000.0
+offset_bottom = 88.0
+text = "WASD: Move    SPACE: Dash    J: Pulse (defeat enemies)"
+theme_override_colors/font_color = Color(0.68, 0.76, 0.9, 1)

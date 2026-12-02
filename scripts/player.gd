@@ -1,6 +1,9 @@
+class_name PulseWarrior
 extends CharacterBody2D
 
 signal pulse_hit(target: Node2D)
+signal health_changed(current_health: int, maximum_health: int)
+signal died
 
 @export var speed: float = 240.0
 @export var acceleration: float = 1500.0
@@ -10,6 +13,8 @@ signal pulse_hit(target: Node2D)
 @export var dash_cooldown: float = 0.65
 @export var pulse_cooldown: float = 0.4
 @export var pulse_damage: int = 1
+@export var max_health: int = 5
+@export var invulnerability_duration: float = 0.7
 
 @onready var visual: Node2D = $Visual
 @onready var left_leg: Polygon2D = $Visual/LeftLeg
@@ -28,19 +33,28 @@ var pulse_cooldown_remaining := 0.0
 var pulse_animation_remaining := 0.0
 var animation_clock := 0.0
 var pulse_tween: Tween
+var health: int
+var invulnerability_remaining := 0.0
+var is_dead := false
 
 
 func _ready() -> void:
+	health = max_health
 	pulse_area.body_entered.connect(_on_pulse_body_entered)
 	pulse_area.scale = Vector2(0.08, 0.08)
 	pulse_visual.modulate.a = 0.0
+	health_changed.emit(health, max_health)
 
 
 func _physics_process(delta: float) -> void:
+	if is_dead:
+		return
+
 	animation_clock += delta
 	dash_cooldown_remaining = maxf(0.0, dash_cooldown_remaining - delta)
 	pulse_cooldown_remaining = maxf(0.0, pulse_cooldown_remaining - delta)
 	pulse_animation_remaining = maxf(0.0, pulse_animation_remaining - delta)
+	invulnerability_remaining = maxf(0.0, invulnerability_remaining - delta)
 
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if direction != Vector2.ZERO:
@@ -62,7 +76,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pulse") and not event.is_echo():
+	if not is_dead and event.is_action_pressed("pulse") and not event.is_echo():
 		_start_pulse()
 
 
@@ -73,7 +87,7 @@ func _start_dash(direction: Vector2) -> void:
 
 
 func _start_pulse() -> void:
-	if pulse_cooldown_remaining > 0.0:
+	if is_dead or pulse_cooldown_remaining > 0.0:
 		return
 
 	pulse_cooldown_remaining = pulse_cooldown
@@ -94,6 +108,25 @@ func _start_pulse() -> void:
 func _finish_pulse() -> void:
 	pulse_area.monitoring = false
 	pulse_area.scale = Vector2(0.08, 0.08)
+
+
+func take_damage(amount: int) -> void:
+	if is_dead or amount <= 0 or dash_remaining > 0.0 or invulnerability_remaining > 0.0:
+		return
+
+	health = maxi(0, health - amount)
+	invulnerability_remaining = invulnerability_duration
+	health_changed.emit(health, max_health)
+	visual.modulate = Color(1.0, 0.4, 0.4, 1.0)
+
+	if health == 0:
+		is_dead = true
+		velocity = Vector2.ZERO
+		died.emit()
+		return
+
+	var damage_tween := create_tween()
+	damage_tween.tween_property(visual, "modulate", Color.WHITE, 0.18)
 
 
 func _update_animation() -> void:
