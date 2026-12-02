@@ -34,8 +34,10 @@ standard arena retains the default five health. Its HUD keeps the controls and
 combat basics visible: use WASD to move, approach an enemy and stay within 180
 pixels to charge, then press J near an enemy to release the pulse.
 
-Level 2 reuses the existing player, enemies, health, charge, and combat HUD for
-a harder arena encounter.
+Level 2 reuses the existing player, enemies, boundaries, and combat HUD in a
+separate gauntlet arena. Red energy fields are contact hazards: touching one
+uses the player's existing damage and invulnerability behavior. Dash through
+a field to avoid damage, or take the safe routes around the marked zones.
 
 Enemies patrol or pursue the player when they enter their detection range and
 deal contact damage. The Pulse Warrior starts with five health and has a brief

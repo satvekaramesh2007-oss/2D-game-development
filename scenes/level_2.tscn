@@ -1,9 +1,19 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_game_script"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="3_enemy"]
 [ext_resource type="PackedScene" path="res://scenes/boundaries.tscn" id="4_boundaries"]
+[ext_resource type="Script" path="res://scripts/hazard.gd" id="5_hazard_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hazard_west"]
+size = Vector2(220, 76)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hazard_center"]
+size = Vector2(112, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hazard_east"]
+size = Vector2(260, 76)
 
 [node name="Level2" type="Node2D"]
 script = ExtResource("1_game_script")
@@ -16,23 +26,92 @@ color = Color(0.055, 0.075, 0.12, 1)
 polygon = PackedVector2Array(48, 48, 1232, 48, 1232, 672, 48, 672)
 color = Color(0.085, 0.135, 0.2, 1)
 
+[node name="OuterWalkway" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(88, 88, 1192, 88, 1192, 632, 88, 632)
+color = Color(0.075, 0.12, 0.18, 1)
+
 [node name="CombatLane" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(80, 320, 1200, 320, 1200, 400, 80, 400)
+polygon = PackedVector2Array(88, 314, 1192, 314, 1192, 406, 88, 406)
 color = Color(0.11, 0.18, 0.25, 1)
 
+[node name="NorthPlatform" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(350, 118, 930, 118, 930, 276, 350, 276)
+color = Color(0.09, 0.15, 0.21, 1)
+
+[node name="SouthPlatform" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(350, 444, 930, 444, 930, 602, 350, 602)
+color = Color(0.09, 0.15, 0.21, 1)
+
+[node name="HazardWest" type="Area2D" parent="."]
+position = Vector2(450, 210)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("5_hazard_script")
+
+[node name="Field" type="Polygon2D" parent="HazardWest"]
+polygon = PackedVector2Array(-110, -38, 110, -38, 110, 38, -110, 38)
+color = Color(1, 0.18, 0.2, 0.34)
+
+[node name="Outline" type="Line2D" parent="HazardWest"]
+points = PackedVector2Array(-110, -38, 110, -38, 110, 38, -110, 38, -110, -38)
+width = 3.0
+default_color = Color(1, 0.32, 0.28, 0.9)
+closed = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HazardWest"]
+shape = SubResource("RectangleShape2D_hazard_west")
+
+[node name="HazardCore" type="Area2D" parent="."]
+position = Vector2(640, 360)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("5_hazard_script")
+
+[node name="Field" type="Polygon2D" parent="HazardCore"]
+polygon = PackedVector2Array(-56, -56, 56, -56, 56, 56, -56, 56)
+color = Color(1, 0.18, 0.2, 0.34)
+
+[node name="Outline" type="Line2D" parent="HazardCore"]
+points = PackedVector2Array(-56, -56, 56, -56, 56, 56, -56, 56, -56, -56)
+width = 3.0
+default_color = Color(1, 0.32, 0.28, 0.9)
+closed = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HazardCore"]
+shape = SubResource("RectangleShape2D_hazard_center")
+
+[node name="HazardEast" type="Area2D" parent="."]
+position = Vector2(850, 510)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("5_hazard_script")
+
+[node name="Field" type="Polygon2D" parent="HazardEast"]
+polygon = PackedVector2Array(-130, -38, 130, -38, 130, 38, -130, 38)
+color = Color(1, 0.18, 0.2, 0.34)
+
+[node name="Outline" type="Line2D" parent="HazardEast"]
+points = PackedVector2Array(-130, -38, 130, -38, 130, 38, -130, 38, -130, -38)
+width = 3.0
+default_color = Color(1, 0.32, 0.28, 0.9)
+closed = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HazardEast"]
+shape = SubResource("RectangleShape2D_hazard_east")
+
 [node name="Player" parent="." instance=ExtResource("2_player")]
-position = Vector2(240, 360)
+position = Vector2(180, 360)
 
 [node name="Pursuer" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(650, 260)
+position = Vector2(710, 200)
 speed = 145.0
 max_health = 3
 
 [node name="Patroller" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(950, 490)
+position = Vector2(1060, 510)
 movement_style = "Patroller"
 speed = 155.0
-patrol_distance = 230.0
+patrol_distance = 150.0
 max_health = 4
 
 [node name="Boundaries" parent="." instance=ExtResource("4_boundaries")]
@@ -64,16 +143,16 @@ theme_override_colors/font_color = Color(0.35, 0.9, 1, 1)
 [node name="Instructions" type="Label" parent="HUD"]
 offset_left = 24.0
 offset_top = 120.0
-offset_right = 980.0
-offset_bottom = 150.0
-text = "WASD: Move    SPACE: Dash    J: Pulse    Stay near enemies to charge a stronger attack"
+offset_right = 1200.0
+offset_bottom = 168.0
+text = "WASD: Move    SPACE: Dash    J: Pulse    Stay near enemies to charge\nAvoid red hazard fields or dash through them."
 theme_override_colors/font_color = Color(0.68, 0.76, 0.9, 1)
 
 [node name="Combat" type="Label" parent="HUD"]
 offset_left = 24.0
-offset_top = 156.0
+offset_top = 176.0
 offset_right = 650.0
-offset_bottom = 186.0
+offset_bottom = 206.0
 theme_override_colors/font_color = Color(1, 0.78, 0.35, 1)
 
 [node name="TutorialButton" type="Button" parent="HUD"]

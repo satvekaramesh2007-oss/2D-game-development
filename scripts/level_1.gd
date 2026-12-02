@@ -75,7 +75,7 @@ func _spawn_enemy(
 
 
 func _set_tutorial_step(step: int) -> void:
-	tutorial_step = step
+	tutorial_step = step as TutorialStep
 	if step != TutorialStep.FAILED:
 		completed_objective_count = maxi(completed_objective_count, mini(step, OBJECTIVE_COUNT))
 	var instruction := ""
