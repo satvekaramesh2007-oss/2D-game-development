@@ -3,6 +3,7 @@ extends CharacterBody2D
 
 signal pulse_hit(target: Node2D)
 signal health_changed(current_health: int, maximum_health: int)
+signal attack_charge_changed(progress: float, enemy_nearby: bool)
 signal died
 
 @export var speed: float = 240.0
@@ -15,8 +16,12 @@ signal died
 @export var pulse_damage: int = 1
 @export var max_health: int = 5
 @export var invulnerability_duration: float = 0.7
+@export var charge_duration: float = 2.5
+@export var charge_decay_rate: float = 0.5
 
 @onready var visual: Node2D = $Visual
+@onready var charge_detection: Area2D = $ChargeDetection
+@onready var charge_ring: Line2D = $ChargeRing
 @onready var left_leg: Polygon2D = $Visual/LeftLeg
 @onready var right_leg: Polygon2D = $Visual/RightLeg
 @onready var left_arm: Polygon2D = $Visual/LeftArm
@@ -36,6 +41,11 @@ var pulse_tween: Tween
 var health: int
 var invulnerability_remaining := 0.0
 var is_dead := false
+var charge_progress := 0.0
+var is_nearby_enemy := false
+var pulse_is_charged := false
+var last_charge_display_percent := -1
+var last_charge_display_enemy_nearby := false
 
 
 func _ready() -> void:
@@ -43,7 +53,9 @@ func _ready() -> void:
 	pulse_area.body_entered.connect(_on_pulse_body_entered)
 	pulse_area.scale = Vector2(0.08, 0.08)
 	pulse_visual.modulate.a = 0.0
+	charge_ring.clear_points()
 	health_changed.emit(health, max_health)
+	_emit_attack_charge_changed_if_needed()
 
 
 func _physics_process(delta: float) -> void:
@@ -55,6 +67,7 @@ func _physics_process(delta: float) -> void:
 	pulse_cooldown_remaining = maxf(0.0, pulse_cooldown_remaining - delta)
 	pulse_animation_remaining = maxf(0.0, pulse_animation_remaining - delta)
 	invulnerability_remaining = maxf(0.0, invulnerability_remaining - delta)
+	_update_attack_charge(delta)
 
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if direction != Vector2.ZERO:
@@ -90,11 +103,18 @@ func _start_pulse() -> void:
 	if is_dead or pulse_cooldown_remaining > 0.0:
 		return
 
+	pulse_is_charged = charge_progress >= 1.0
+	if pulse_is_charged:
+		charge_progress = 0.0
+		_update_charge_feedback()
+		_emit_attack_charge_changed_if_needed()
+
 	pulse_cooldown_remaining = pulse_cooldown
 	pulse_animation_remaining = 0.2
 	pulse_area.monitoring = true
 	pulse_area.scale = Vector2(0.08, 0.08)
 	pulse_visual.modulate.a = 0.9
+	pulse_visual.default_color = Color(1.0, 0.72, 0.2, 0.95) if pulse_is_charged else Color(0.25, 0.9, 1.0, 0.9)
 
 	if pulse_tween and pulse_tween.is_running():
 		pulse_tween.kill()
@@ -108,6 +128,49 @@ func _start_pulse() -> void:
 func _finish_pulse() -> void:
 	pulse_area.monitoring = false
 	pulse_area.scale = Vector2(0.08, 0.08)
+	pulse_is_charged = false
+	pulse_visual.default_color = Color(0.25, 0.9, 1.0, 0.9)
+
+
+func _update_attack_charge(delta: float) -> void:
+	is_nearby_enemy = false
+	for body in charge_detection.get_overlapping_bodies():
+		if body.is_in_group("damageable") and body.has_method("take_damage") and not body.is_queued_for_deletion():
+			is_nearby_enemy = true
+			break
+
+	if dash_remaining <= 0.0:
+		if is_nearby_enemy:
+			charge_progress = minf(1.0, charge_progress + delta / maxf(charge_duration, 0.01))
+		else:
+			charge_progress = maxf(0.0, charge_progress - maxf(charge_decay_rate, 0.0) * delta)
+
+	_update_charge_feedback()
+	_emit_attack_charge_changed_if_needed()
+
+
+func _emit_attack_charge_changed_if_needed() -> void:
+	var percent := roundi(charge_progress * 100.0)
+	if percent == last_charge_display_percent and is_nearby_enemy == last_charge_display_enemy_nearby:
+		return
+
+	last_charge_display_percent = percent
+	last_charge_display_enemy_nearby = is_nearby_enemy
+	attack_charge_changed.emit(charge_progress, is_nearby_enemy)
+
+
+func _update_charge_feedback() -> void:
+	charge_ring.clear_points()
+	if charge_progress <= 0.0:
+		return
+
+	var point_count := maxi(2, ceili(charge_progress * 32.0) + 1)
+	for index in range(point_count):
+		var angle := -PI * 0.5 + TAU * charge_progress * float(index) / float(point_count - 1)
+		charge_ring.add_point(Vector2(cos(angle), sin(angle)) * 37.0)
+
+	charge_ring.default_color = Color(1.0, 0.72, 0.2, 1.0) if charge_progress >= 1.0 else Color(0.25, 0.9, 1.0, 0.9)
+	charge_ring.width = 2.0 + charge_progress * 2.0
 
 
 func take_damage(amount: int) -> void:
@@ -154,5 +217,5 @@ func _on_pulse_body_entered(body: Node2D) -> void:
 	if not body.is_in_group("damageable") or not body.has_method("take_damage"):
 		return
 
-	body.call("take_damage", pulse_damage)
+	body.call("take_damage", pulse_damage * (2 if pulse_is_charged else 1))
 	pulse_hit.emit(body)
