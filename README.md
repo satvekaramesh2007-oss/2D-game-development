@@ -39,7 +39,10 @@ separate gauntlet arena. Energy fields cycle through clearly marked warning,
 active, and safe states at different rhythms; the amber warning phase gives
 players time to move. Contact with an active field uses the player's existing
 damage, dash, and invulnerability behavior. Dash through a field to avoid
-damage, or take the safe routes around the marked zones.
+damage, or take the safe routes around the marked zones. Hazard waves start
+staggered, speed up after the first enemy is defeated, and overlap after the
+second. The HUD calls out each escalation, and every new pattern starts with
+a fresh warning phase.
 
 Enemies patrol or pursue the player when they enter their detection range and
 deal contact damage. The Pulse Warrior starts with five health and has a brief

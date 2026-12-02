@@ -13,6 +13,7 @@ enum HazardState { WARNING, ACTIVE, SAFE }
 @onready var indicator: Label = $Indicator
 
 var _elapsed := 0.0
+var _start_delay := 0.0
 var _warning_clock := 0.0
 var _state := HazardState.SAFE
 
@@ -20,6 +21,21 @@ var _state := HazardState.SAFE
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	_update_state()
+
+
+func configure_pattern(
+	new_warning_duration: float,
+	new_active_duration: float,
+	new_safe_duration: float,
+	new_start_delay: float
+) -> void:
+	warning_duration = maxf(new_warning_duration, 0.1)
+	active_duration = maxf(new_active_duration, 0.1)
+	safe_duration = maxf(new_safe_duration, 0.1)
+	_start_delay = maxf(new_start_delay, 0.0)
+	_elapsed = 0.0
+	_warning_clock = 0.0
+	_set_state(HazardState.SAFE)
 
 
 func _physics_process(delta: float) -> void:
@@ -33,11 +49,16 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_state() -> void:
+	if _elapsed < _start_delay:
+		if _state != HazardState.SAFE:
+			_set_state(HazardState.SAFE)
+		return
+
 	var warning_time := maxf(warning_duration, 0.1)
 	var active_time := maxf(active_duration, 0.1)
 	var safe_time := maxf(safe_duration, 0.1)
 	var cycle_duration := warning_time + active_time + safe_time
-	var cycle_time := fposmod(_elapsed, cycle_duration)
+	var cycle_time := fposmod(_elapsed - _start_delay, cycle_duration)
 	var next_state := HazardState.WARNING
 
 	if cycle_time >= warning_time and cycle_time < warning_time + active_time:

@@ -1,10 +1,11 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_game_script"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="3_enemy"]
 [ext_resource type="PackedScene" path="res://scenes/boundaries.tscn" id="4_boundaries"]
 [ext_resource type="Script" path="res://scripts/hazard.gd" id="5_hazard_script"]
+[ext_resource type="Script" path="res://scripts/level_2_hazard_director.gd" id="6_hazard_director"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hazard_west"]
 size = Vector2(220, 76)
@@ -155,6 +156,9 @@ max_health = 4
 
 [node name="Boundaries" parent="." instance=ExtResource("4_boundaries")]
 
+[node name="HazardDirector" type="Node" parent="."]
+script = ExtResource("6_hazard_director")
+
 [node name="HUD" type="CanvasLayer" parent="."]
 
 [node name="Header" type="Label" parent="HUD"]
@@ -193,6 +197,14 @@ offset_top = 176.0
 offset_right = 650.0
 offset_bottom = 206.0
 theme_override_colors/font_color = Color(1, 0.78, 0.35, 1)
+
+[node name="HazardStatus" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 210.0
+offset_right = 960.0
+offset_bottom = 238.0
+text = "HAZARDS  |  Staggered waves. Defeat enemies to escalate."
+theme_override_colors/font_color = Color(1, 0.72, 0.3, 1)
 
 [node name="TutorialButton" type="Button" parent="HUD"]
 offset_left = 1020.0
