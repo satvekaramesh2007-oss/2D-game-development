@@ -10,10 +10,17 @@ character states. No third-party addons or external dependencies are required.
 2. Import this folder in the Godot Project Manager, or open `project.godot`.
 3. Run the project with **F6** for the current scene or **F5** for the main
    project scene.
-4. Control the Pulse Warrior:
+4. Select **Level 1 Tutorial** in the main arena to play the guided training
+   level, or open `scenes/level_1.tscn` and run it directly.
+5. Control the Pulse Warrior:
    - **WASD** — move in four directions.
    - **Space** — dash in the current movement direction (or facing direction).
    - **J** — send out a short-range pulse.
+
+Level 1 guides you through movement and dash before introducing a pursuer that
+teaches proximity charging and a patrolling sentry for follow-up combat.
+The tutorial grants the player seven health for the training encounters; the
+standard arena retains the default five health.
 
 Enemies patrol or pursue the player when they enter their detection range and
 deal contact damage. The Pulse Warrior starts with five health and has a brief
@@ -33,8 +40,8 @@ enemy is hit.
 ## Project layout
 
 - `project.godot` — application, viewport, rendering, and input settings.
-- `scenes/` — main arena, player, enemy, and collision-boundary scenes.
-- `scripts/` — player movement, abilities, health, enemy behavior, and HUD.
+- `scenes/` — main arena, Level 1 tutorial, player, enemy, and collision-boundary scenes.
+- `scripts/` — player movement, abilities, health, enemy behavior, HUD, and tutorial flow.
 - `assets/art/` — sprites, textures, and other visual assets.
 - `assets/audio/` — sound effects and music.
 - `assets/fonts/` — font files.

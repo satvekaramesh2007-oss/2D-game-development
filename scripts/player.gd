@@ -3,6 +3,7 @@ extends CharacterBody2D
 
 signal pulse_hit(target: Node2D)
 signal attack_resolved(target: Node2D, damage: int, charged: bool)
+signal dash_started
 signal health_changed(current_health: int, maximum_health: int)
 signal attack_charge_changed(progress: float, enemy_nearby: bool)
 signal died
@@ -103,6 +104,7 @@ func _start_dash(direction: Vector2) -> void:
 	dash_direction = direction if direction != Vector2.ZERO else facing_direction
 	dash_remaining = dash_duration
 	dash_cooldown_remaining = dash_cooldown
+	dash_started.emit()
 
 
 func _start_pulse() -> void:
