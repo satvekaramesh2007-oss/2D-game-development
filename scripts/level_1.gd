@@ -16,6 +16,7 @@ const ENEMY_SCENE: PackedScene = preload("res://scenes/enemy.tscn")
 @onready var arena_button: Button = $HUD/Arena
 
 var tutorial_step := TutorialStep.MOVE
+var completed_objective_count := 0
 var player_start_position: Vector2
 var scout: CharacterBody2D
 var sentry: CharacterBody2D
@@ -69,27 +70,36 @@ func _spawn_enemy(
 
 func _set_tutorial_step(step: int) -> void:
 	tutorial_step = step
+	if step != TutorialStep.FAILED:
+		completed_objective_count = maxi(completed_objective_count, mini(step, OBJECTIVE_COUNT))
+	var instruction := ""
 	match tutorial_step:
 		TutorialStep.MOVE:
-			tutorial_label.text = "OBJECTIVE 1 / %d  MOVE   Use WASD to move around the arena." % OBJECTIVE_COUNT
+			instruction = "OBJECTIVE 1 / %d  MOVE   Use WASD to move around the arena." % OBJECTIVE_COUNT
 		TutorialStep.DASH:
-			tutorial_label.text = "OBJECTIVE 2 / %d  DASH   Press SPACE to dash toward the dangerous scout." % OBJECTIVE_COUNT
+			instruction = "OBJECTIVE 2 / %d  DASH   Press SPACE to dash toward the dangerous scout." % OBJECTIVE_COUNT
 		TutorialStep.APPROACH:
-			tutorial_label.text = "OBJECTIVE 3 / %d  APPROACH   Move close to the dangerous scout." % OBJECTIVE_COUNT
+			instruction = "OBJECTIVE 3 / %d  APPROACH   Move close to the dangerous scout." % OBJECTIVE_COUNT
 		TutorialStep.CHARGE:
-			tutorial_label.text = "OBJECTIVE 4 / %d  CHARGE   Stay within 180 pixels until the pulse is fully charged." % OBJECTIVE_COUNT
+			instruction = "OBJECTIVE 4 / %d  CHARGE   Stay within 180 pixels until the pulse is fully charged." % OBJECTIVE_COUNT
 		TutorialStep.ATTACK:
-			tutorial_label.text = "OBJECTIVE 5 / %d  ATTACK   Get within pulse range and press J to release your charged pulse." % OBJECTIVE_COUNT
+			instruction = "OBJECTIVE 5 / %d  ATTACK   Get within pulse range and press J to release your charged pulse." % OBJECTIVE_COUNT
 		TutorialStep.SCOUT:
-			tutorial_label.text = "OBJECTIVE 6 / %d  DEFEAT THE SCOUT   Keep close and release charged pulses with J." % OBJECTIVE_COUNT
+			instruction = "OBJECTIVE 6 / %d  DEFEAT THE SCOUT   Keep close and release charged pulses with J." % OBJECTIVE_COUNT
 		TutorialStep.FOLLOWUP:
-			tutorial_label.text = "OBJECTIVE 7 / %d  SENTRY   Approach, charge nearby, then press J until it is defeated." % OBJECTIVE_COUNT
+			instruction = "OBJECTIVE 7 / %d  SENTRY   Approach, charge nearby, then press J until it is defeated." % OBJECTIVE_COUNT
 		TutorialStep.COMPLETE:
-			tutorial_label.text = "LEVEL 1 COMPLETE!   You finished every movement and combat objective."
+			instruction = "LEVEL 1 COMPLETE!   You finished every movement and combat objective."
 			retry_button.visible = true
 		TutorialStep.FAILED:
-			tutorial_label.text = "PULSE WARRIOR DOWN   Retry the tutorial or return to the arena."
+			instruction = "PULSE WARRIOR DOWN   Retry the tutorial or return to the arena."
 			retry_button.visible = true
+
+	tutorial_label.text = "PROGRESS: %d / %d OBJECTIVES COMPLETE\n%s" % [
+		completed_objective_count,
+		OBJECTIVE_COUNT,
+		instruction
+	]
 
 
 func _on_player_health_changed(current_health: int, maximum_health: int) -> void:

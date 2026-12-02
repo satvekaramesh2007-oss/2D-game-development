@@ -138,7 +138,7 @@ theme_override_colors/font_color = Color(0.35, 0.9, 1, 1)
 offset_left = 16.0
 offset_top = 116.0
 offset_right = 690.0
-offset_bottom = 182.0
+offset_bottom = 194.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_tutorial")
 
 [node name="Tutorial" type="Label" parent="HUD/TutorialPanel"]
@@ -149,9 +149,9 @@ theme_override_colors/font_color = Color(0.91, 0.96, 1, 1)
 
 [node name="Combat" type="Label" parent="HUD"]
 offset_left = 24.0
-offset_top = 190.0
+offset_top = 202.0
 offset_right = 650.0
-offset_bottom = 218.0
+offset_bottom = 230.0
 theme_override_colors/font_color = Color(1, 0.78, 0.35, 1)
 
 [node name="GuidePanel" type="PanelContainer" parent="HUD"]
