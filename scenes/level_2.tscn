@@ -1,0 +1,84 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_game_script"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="3_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/boundaries.tscn" id="4_boundaries"]
+
+[node name="Level2" type="Node2D"]
+script = ExtResource("1_game_script")
+
+[node name="Background" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 1280, 0, 1280, 720, 0, 720)
+color = Color(0.055, 0.075, 0.12, 1)
+
+[node name="ArenaFloor" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(48, 48, 1232, 48, 1232, 672, 48, 672)
+color = Color(0.085, 0.135, 0.2, 1)
+
+[node name="CombatLane" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(80, 320, 1200, 320, 1200, 400, 80, 400)
+color = Color(0.11, 0.18, 0.25, 1)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(240, 360)
+
+[node name="Pursuer" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(650, 260)
+speed = 145.0
+max_health = 3
+
+[node name="Patroller" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(950, 490)
+movement_style = "Patroller"
+speed = 155.0
+patrol_distance = 230.0
+max_health = 4
+
+[node name="Boundaries" parent="." instance=ExtResource("4_boundaries")]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Header" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 16.0
+offset_right = 500.0
+offset_bottom = 44.0
+text = "PULSE WARRIOR  |  LEVEL 2: THE GAUNTLET"
+theme_override_colors/font_color = Color(0.75, 0.92, 1, 1)
+
+[node name="Health" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 52.0
+offset_right = 320.0
+offset_bottom = 80.0
+theme_override_colors/font_color = Color(0.9, 0.92, 1, 1)
+
+[node name="Charge" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 84.0
+offset_right = 520.0
+offset_bottom = 112.0
+theme_override_colors/font_color = Color(0.35, 0.9, 1, 1)
+
+[node name="Instructions" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 120.0
+offset_right = 980.0
+offset_bottom = 150.0
+text = "WASD: Move    SPACE: Dash    J: Pulse    Stay near enemies to charge a stronger attack"
+theme_override_colors/font_color = Color(0.68, 0.76, 0.9, 1)
+
+[node name="Combat" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 156.0
+offset_right = 650.0
+offset_bottom = 186.0
+theme_override_colors/font_color = Color(1, 0.78, 0.35, 1)
+
+[node name="TutorialButton" type="Button" parent="HUD"]
+offset_left = 1020.0
+offset_top = 20.0
+offset_right = 1256.0
+offset_bottom = 58.0
+text = "LEVEL 1 TUTORIAL"

@@ -14,6 +14,9 @@ const ENEMY_SCENE: PackedScene = preload("res://scenes/enemy.tscn")
 @onready var combat_label: Label = $HUD/Combat
 @onready var retry_button: Button = $HUD/Retry
 @onready var arena_button: Button = $HUD/Arena
+@onready var completion_panel: PanelContainer = $HUD/CompletionPanel
+@onready var next_level_button: Button = $HUD/CompletionPanel/Buttons/NextLevel
+@onready var completion_arena_button: Button = $HUD/CompletionPanel/Buttons/ReturnToArena
 
 var tutorial_step := TutorialStep.MOVE
 var completed_objective_count := 0
@@ -39,6 +42,9 @@ func _ready() -> void:
 	_on_player_attack_charge_changed(player.charge_progress, player.is_nearby_enemy)
 	player_start_position = player.global_position
 	_set_tutorial_step(TutorialStep.MOVE)
+	completion_panel.visible = false
+	next_level_button.pressed.connect(_on_next_level_pressed)
+	completion_arena_button.pressed.connect(_on_arena_pressed)
 
 
 func _process(_delta: float) -> void:
@@ -90,10 +96,13 @@ func _set_tutorial_step(step: int) -> void:
 			instruction = "OBJECTIVE 7 / %d  SENTRY   Approach, charge nearby, then press J until it is defeated." % OBJECTIVE_COUNT
 		TutorialStep.COMPLETE:
 			instruction = "LEVEL 1 COMPLETE!   You finished every movement and combat objective."
-			retry_button.visible = true
+			completion_panel.visible = true
+			retry_button.visible = false
+			arena_button.visible = false
 		TutorialStep.FAILED:
 			instruction = "PULSE WARRIOR DOWN   Retry the tutorial or return to the arena."
 			retry_button.visible = true
+			completion_panel.visible = false
 
 	tutorial_label.text = "PROGRESS: %d / %d OBJECTIVES COMPLETE\n%s" % [
 		completed_objective_count,
@@ -143,7 +152,7 @@ func _on_attack_resolved(target: Node2D, damage: int, charged: bool) -> void:
 
 	if tutorial_step == TutorialStep.ATTACK and charged:
 		if scout_defeated:
-			_set_tutorial_step(TutorialStep.FOLLOWUP)
+			_advance_to_sentry_objective()
 		else:
 			_set_tutorial_step(TutorialStep.SCOUT)
 
@@ -183,3 +192,9 @@ func _on_arena_pressed() -> void:
 	var error := get_tree().change_scene_to_file("res://scenes/main.tscn")
 	if error != OK:
 		push_error("Could not return to the main arena (error %d)." % error)
+
+
+func _on_next_level_pressed() -> void:
+	var error := get_tree().change_scene_to_file("res://scenes/level_2.tscn")
+	if error != OK:
+		push_error("Could not load Level 2 (error %d)." % error)

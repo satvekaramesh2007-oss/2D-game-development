@@ -25,13 +25,17 @@ charged pulse actually hits an enemy.
 The tutorial tracks seven objectives: movement, dash, enemy approach,
 proximity charge, charged attack, scout defeat, and sentry defeat. The HUD
 advances as the existing player and enemy signals confirm progress and
-displays a Level 1 completion message after all objectives are satisfied.
+displays a Level 1 victory panel after all objectives are satisfied. Choose
+**Continue to Level 2** for the next arena or return to the main arena.
 Enemy defeats are tracked even if a player defeats an encounter before its
 objective prompt, so the tutorial can still progress without resetting.
 The tutorial grants the player seven health for the training encounters; the
 standard arena retains the default five health. Its HUD keeps the controls and
 combat basics visible: use WASD to move, approach an enemy and stay within 180
 pixels to charge, then press J near an enemy to release the pulse.
+
+Level 2 reuses the existing player, enemies, health, charge, and combat HUD for
+a harder arena encounter.
 
 Enemies patrol or pursue the player when they enter their detection range and
 deal contact damage. The Pulse Warrior starts with five health and has a brief
@@ -51,7 +55,7 @@ enemy is hit.
 ## Project layout
 
 - `project.godot` — application, viewport, rendering, and input settings.
-- `scenes/` — main arena, Level 1 tutorial, player, enemy, and collision-boundary scenes.
+- `scenes/` — main arena, Level 1 tutorial, Level 2 arena, player, enemy, and collision-boundary scenes.
 - `scripts/` — player movement, abilities, health, enemy behavior, HUD, and tutorial flow.
 - `assets/art/` — sprites, textures, and other visual assets.
 - `assets/audio/` — sound effects and music.
