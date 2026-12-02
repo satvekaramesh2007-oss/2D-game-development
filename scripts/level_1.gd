@@ -21,6 +21,7 @@ var scout: CharacterBody2D
 var sentry: CharacterBody2D
 var scout_defeated := false
 var sentry_defeated := false
+var sentry_spawned := false
 
 
 func _ready() -> void:
@@ -38,11 +39,10 @@ func _ready() -> void:
 	player_start_position = player.global_position
 	_set_tutorial_step(TutorialStep.MOVE)
 
-	scout = _spawn_enemy("Scout", Vector2(560.0, 360.0), "Pursuer", 2, 120.0, 170.0)
-
 
 func _process(_delta: float) -> void:
 	if tutorial_step == TutorialStep.MOVE and player.global_position.distance_to(player_start_position) >= MOVEMENT_DISTANCE:
+		scout = _spawn_enemy("Scout", Vector2(560.0, 360.0), "Pursuer", 3, 120.0, 170.0)
 		_set_tutorial_step(TutorialStep.DASH)
 	elif tutorial_step == TutorialStep.CHARGE and player.charge_progress >= 1.0:
 		_set_tutorial_step(TutorialStep.ATTACK)
@@ -118,21 +118,30 @@ func _on_player_dash_started() -> void:
 
 
 func _on_player_attack_started(charged: bool) -> void:
-	if tutorial_step == TutorialStep.ATTACK and charged:
-		if scout_defeated:
-			_advance_to_sentry_objective()
-		else:
-			_set_tutorial_step(TutorialStep.SCOUT)
+	if tutorial_step != TutorialStep.ATTACK:
+		return
+
+	if charged:
+		combat_label.text = "Charged pulse released. It must hit an enemy to complete this objective."
+	else:
+		combat_label.text = "Charge your pulse near an enemy before using J for this objective."
 
 
 func _on_attack_resolved(target: Node2D, damage: int, charged: bool) -> void:
 	var attack_type := "CHARGED PULSE" if charged else "PULSE"
 	combat_label.text = "%s hit %s for %d damage" % [attack_type, target.name, damage]
 
+	if tutorial_step == TutorialStep.ATTACK and charged:
+		if scout_defeated:
+			_set_tutorial_step(TutorialStep.FOLLOWUP)
+		else:
+			_set_tutorial_step(TutorialStep.SCOUT)
+
 	if target == scout and target.is_queued_for_deletion():
 		scout_defeated = true
-		if sentry == null:
+		if not sentry_spawned:
 			sentry = _spawn_enemy("Sentry", Vector2(1010.0, 360.0), "Patroller", 3, 95.0, 130.0)
+			sentry_spawned = true
 		if tutorial_step == TutorialStep.SCOUT:
 			_advance_to_sentry_objective()
 	elif target == scout and tutorial_step == TutorialStep.SCOUT:

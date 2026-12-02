@@ -19,6 +19,9 @@ character states. No third-party addons or external dependencies are required.
 
 Level 1 guides you through movement and dash before introducing a pursuer that
 teaches proximity charging and a patrolling sentry for follow-up combat.
+The scout appears after the movement objective, and the sentry appears after
+the scout is defeated. The charged-attack objective completes only when a
+charged pulse actually hits an enemy.
 The tutorial tracks seven objectives: movement, dash, enemy approach,
 proximity charge, charged attack, scout defeat, and sentry defeat. The HUD
 advances as the existing player and enemy signals confirm progress and
