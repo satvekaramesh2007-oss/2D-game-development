@@ -87,7 +87,9 @@ func _set_state(next_state: int) -> void:
 			indicator.text = "%s: ACTIVE" % pattern_name
 			indicator.add_theme_color_override("font_color", Color(1.0, 0.4, 0.36, 1.0))
 			for body in get_overlapping_bodies():
-				_damage_player(body)
+				if body.is_in_group("player"):
+					player_encountered.emit(pattern_name, true)
+					_damage_player(body)
 		HazardState.SAFE:
 			field.color = Color(0.16, 0.68, 0.82, 0.14)
 			outline.default_color = Color(0.3, 0.8, 0.92, 0.75)

@@ -54,9 +54,9 @@ func _on_enemy_tree_exiting(enemy: Node) -> void:
 		return
 
 	defeated_enemies = mini(defeated_enemies + 1, ENEMY_COUNT)
-	progress_changed.emit(defeated_enemies, ENEMY_COUNT)
 	_update_progress_feedback()
 	_evaluate_player_performance()
+	progress_changed.emit(defeated_enemies, ENEMY_COUNT)
 
 
 func _on_hazard_encountered(_pattern: String, was_active: bool) -> void:
