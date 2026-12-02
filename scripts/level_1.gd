@@ -19,6 +19,8 @@ var tutorial_step := TutorialStep.MOVE
 var player_start_position: Vector2
 var scout: CharacterBody2D
 var sentry: CharacterBody2D
+var scout_defeated := false
+var sentry_defeated := false
 
 
 func _ready() -> void:
@@ -117,21 +119,35 @@ func _on_player_dash_started() -> void:
 
 func _on_player_attack_started(charged: bool) -> void:
 	if tutorial_step == TutorialStep.ATTACK and charged:
-		_set_tutorial_step(TutorialStep.SCOUT)
+		if scout_defeated:
+			_advance_to_sentry_objective()
+		else:
+			_set_tutorial_step(TutorialStep.SCOUT)
 
 
 func _on_attack_resolved(target: Node2D, damage: int, charged: bool) -> void:
 	var attack_type := "CHARGED PULSE" if charged else "PULSE"
 	combat_label.text = "%s hit %s for %d damage" % [attack_type, target.name, damage]
 
-	if tutorial_step == TutorialStep.SCOUT and target == scout:
-		if target.is_queued_for_deletion():
+	if target == scout and target.is_queued_for_deletion():
+		scout_defeated = true
+		if sentry == null:
 			sentry = _spawn_enemy("Sentry", Vector2(1010.0, 360.0), "Patroller", 3, 95.0, 130.0)
-			_set_tutorial_step(TutorialStep.FOLLOWUP)
-		else:
-			tutorial_label.text = "OBJECTIVE 6 / %d  Scout hit for %d. Stay close, recharge, and attack with J." % [OBJECTIVE_COUNT, damage]
-	elif tutorial_step == TutorialStep.FOLLOWUP and target == sentry and target.is_queued_for_deletion():
+		if tutorial_step == TutorialStep.SCOUT:
+			_advance_to_sentry_objective()
+	elif target == scout and tutorial_step == TutorialStep.SCOUT:
+		tutorial_label.text = "OBJECTIVE 6 / %d  Scout hit for %d. Stay close, recharge, and attack with J." % [OBJECTIVE_COUNT, damage]
+	elif target == sentry and target.is_queued_for_deletion():
+		sentry_defeated = true
+		if tutorial_step == TutorialStep.FOLLOWUP:
+			_set_tutorial_step(TutorialStep.COMPLETE)
+
+
+func _advance_to_sentry_objective() -> void:
+	if sentry_defeated:
 		_set_tutorial_step(TutorialStep.COMPLETE)
+	else:
+		_set_tutorial_step(TutorialStep.FOLLOWUP)
 
 
 func _on_player_died() -> void:
