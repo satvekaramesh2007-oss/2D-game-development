@@ -48,7 +48,9 @@ a fresh warning phase. Enemy defeats progress the pattern; every 18 seconds,
 hazard timing also adapts to performance. Sustained high health with few hits
 gradually raises pressure, while low health or repeated hits eases it. Changes
 are capped between calm, steady, and pressure patterns, each retaining a
-readable warning.
+readable warning. The HUD tracks the two-enemy objective, hazard encounters,
+active-field entries, and hazard hits; hazard hits also inform the adaptive
+difficulty.
 Defeat both enemies to clear Level 2. The completion panel lets you replay the
 gauntlet or return to the main arena; the Level 2 HUD's top-right button also
 returns to the main arena. If the player is defeated, the same panel offers a

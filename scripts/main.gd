@@ -15,8 +15,8 @@ extends Node2D
 @onready var completion_replay_button: Button = get_node_or_null(
 	"HUD/CompletionPanel/Content/Buttons/Replay"
 )
+@onready var hazard_director: Node = get_node_or_null("HazardDirector")
 
-var defeated_enemies := 0
 var level_finished := false
 
 func _ready() -> void:
@@ -34,27 +34,19 @@ func _ready() -> void:
 			level_2_button.visible = false
 		completion_menu_button.pressed.connect(_on_main_menu_pressed)
 		completion_replay_button.pressed.connect(_on_replay_pressed)
-		_connect_completion_enemy("Pursuer")
-		_connect_completion_enemy("Patroller")
+		if hazard_director == null:
+			push_error("Level 2 is missing its hazard and performance director.")
+		else:
+			hazard_director.connect("progress_changed", _on_level_2_progress_changed)
 	_on_player_health_changed(player.health, player.max_health)
 	_on_player_attack_charge_changed(player.charge_progress, player.is_nearby_enemy)
 
 
-func _connect_completion_enemy(enemy_name: String) -> void:
-	var enemy := get_node_or_null(enemy_name)
-	if enemy == null:
-		push_error("Level 2 is missing completion enemy '%s'." % enemy_name)
-		return
-	enemy.tree_exiting.connect(_on_completion_enemy_exiting.bind(enemy))
-
-
-func _on_completion_enemy_exiting(enemy: Node) -> void:
-	if level_finished or not enemy.is_queued_for_deletion():
+func _on_level_2_progress_changed(defeated: int, total: int) -> void:
+	if level_finished or defeated < total:
 		return
 
-	defeated_enemies += 1
-	if defeated_enemies >= 2:
-		_finish_level(true)
+	_finish_level(true)
 
 
 func _on_player_health_changed(current_health: int, maximum_health: int) -> void:
@@ -104,7 +96,6 @@ func _finish_level(victory: bool) -> void:
 		hazard.set_physics_process(false)
 		hazard.set_deferred("monitoring", false)
 
-	var hazard_director := get_node_or_null("HazardDirector")
 	if hazard_director != null:
 		hazard_director.set_process(false)
 

@@ -219,8 +219,24 @@ offset_left = 24.0
 offset_top = 210.0
 offset_right = 960.0
 offset_bottom = 238.0
-text = "HAZARDS  |  Staggered waves. Defeat enemies to escalate."
+text = "HAZARD DIFFICULTY: CALM"
 theme_override_colors/font_color = Color(1, 0.72, 0.3, 1)
+
+[node name="ObjectiveStatus" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 242.0
+offset_right = 960.0
+offset_bottom = 270.0
+text = "OBJECTIVE: DEFEAT BOTH ENEMIES  |  0 / 2"
+theme_override_colors/font_color = Color(0.45, 0.88, 1, 1)
+
+[node name="PerformanceStatus" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 274.0
+offset_right = 960.0
+offset_bottom = 302.0
+text = "HAZARD TRACKING: 0 encounters  |  0 active  |  0 hits"
+theme_override_colors/font_color = Color(0.75, 0.82, 0.92, 1)
 
 [node name="TutorialButton" type="Button" parent="HUD"]
 offset_left = 1020.0

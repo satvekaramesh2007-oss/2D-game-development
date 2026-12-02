@@ -1,5 +1,8 @@
 extends Area2D
 
+signal player_encountered(pattern: String, was_active: bool)
+signal player_damaged(pattern: String)
+
 enum HazardState { WARNING, ACTIVE, SAFE }
 
 @export_range(0.1, 10.0, 0.1) var warning_duration := 1.2
@@ -93,10 +96,17 @@ func _set_state(next_state: int) -> void:
 
 
 func _on_body_entered(body: Node2D) -> void:
+	if not body.is_in_group("player"):
+		return
+
+	player_encountered.emit(pattern_name, _state == HazardState.ACTIVE)
 	if _state == HazardState.ACTIVE:
 		_damage_player(body)
 
 
 func _damage_player(body: Node2D) -> void:
 	if body.is_in_group("player") and body.has_method("take_damage"):
+		var health_before := int(body.get("health"))
 		body.call("take_damage", damage)
+		if int(body.get("health")) < health_before:
+			player_damaged.emit(pattern_name)
