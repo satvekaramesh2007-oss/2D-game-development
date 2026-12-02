@@ -92,6 +92,12 @@ func _finish_level(victory: bool) -> void:
 	player.set_physics_process(false)
 	player.set_process_unhandled_input(false)
 
+	for enemy in get_tree().get_nodes_in_group("damageable"):
+		enemy.set_physics_process(false)
+		var contact_area := enemy.get_node_or_null("ContactArea") as Area2D
+		if contact_area != null:
+			contact_area.set_deferred("monitoring", false)
+
 	for hazard in get_tree().get_nodes_in_group("hazard"):
 		hazard.set_physics_process(false)
 		hazard.set_deferred("monitoring", false)
