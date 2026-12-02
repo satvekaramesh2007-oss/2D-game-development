@@ -63,15 +63,15 @@ func _set_tutorial_step(step: int) -> void:
 	tutorial_step = step
 	match tutorial_step:
 		TutorialStep.MOVE:
-			tutorial_label.text = "1 / 4  MOVEMENT   Move right into the arena with WASD."
+			tutorial_label.text = "1 / 4  MOVEMENT   Use WASD to move right and approach the scout."
 		TutorialStep.DASH:
-			tutorial_label.text = "2 / 4  DASH   Press SPACE to dash toward the scout."
+			tutorial_label.text = "2 / 4  DASH   Press SPACE to dash closer to the dangerous scout."
 		TutorialStep.CHARGE:
-			tutorial_label.text = "3 / 4  CHARGE   Stay near the scout; dashing pauses your charge."
+			tutorial_label.text = "3 / 4  CHARGE   Approach the scout and stay within 180 pixels. Dashing pauses charge."
 		TutorialStep.STRIKE:
-			tutorial_label.text = "4 / 4  CHARGED PULSE   Get within pulse range, then press J."
+			tutorial_label.text = "4 / 4  ATTACK   Keep charge full, get within pulse range, then press J to release it."
 		TutorialStep.FOLLOWUP:
-			tutorial_label.text = "SCOUT DEFEATED   Approach the sentry and use pulses until it falls."
+			tutorial_label.text = "SCOUT DEFEATED   Approach the sentry, charge nearby, and press J to attack."
 		TutorialStep.COMPLETE:
 			tutorial_label.text = "TUTORIAL COMPLETE   You can keep practicing or return to the arena."
 			retry_button.visible = true
