@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_game_script"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
@@ -15,6 +15,22 @@ size = Vector2(112, 112)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hazard_east"]
 size = Vector2(260, 76)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_completion"]
+bg_color = Color(0.06, 0.11, 0.18, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.15, 0.75, 0.9, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
 
 [node name="Level2" type="Node2D"]
 script = ExtResource("1_game_script")
@@ -43,7 +59,7 @@ color = Color(0.09, 0.15, 0.21, 1)
 polygon = PackedVector2Array(350, 444, 930, 444, 930, 602, 350, 602)
 color = Color(0.09, 0.15, 0.21, 1)
 
-[node name="HazardWest" type="Area2D" parent="."]
+[node name="HazardWest" type="Area2D" parent="." groups=["hazard"]]
 position = Vector2(450, 210)
 collision_layer = 0
 collision_mask = 1
@@ -75,7 +91,7 @@ text = "WEST PULSE: WARNING"
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 12
 
-[node name="HazardCore" type="Area2D" parent="."]
+[node name="HazardCore" type="Area2D" parent="." groups=["hazard"]]
 position = Vector2(640, 360)
 collision_layer = 0
 collision_mask = 1
@@ -107,7 +123,7 @@ text = "CORE PULSE: WARNING"
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 12
 
-[node name="HazardEast" type="Area2D" parent="."]
+[node name="HazardEast" type="Area2D" parent="." groups=["hazard"]]
 position = Vector2(850, 510)
 collision_layer = 0
 collision_mask = 1
@@ -212,3 +228,43 @@ offset_top = 20.0
 offset_right = 1256.0
 offset_bottom = 58.0
 text = "LEVEL 1 TUTORIAL"
+
+[node name="CompletionPanel" type="PanelContainer" parent="HUD"]
+visible = false
+offset_left = 340.0
+offset_top = 260.0
+offset_right = 940.0
+offset_bottom = 460.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_completion")
+
+[node name="Content" type="VBoxContainer" parent="HUD/CompletionPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="HUD/CompletionPanel/Content"]
+layout_mode = 2
+text = "LEVEL 2 COMPLETE!"
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.45, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 30
+
+[node name="Summary" type="Label" parent="HUD/CompletionPanel/Content"]
+layout_mode = 2
+text = "Both enemies defeated. The gauntlet is clear."
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+
+[node name="Buttons" type="HBoxContainer" parent="HUD/CompletionPanel/Content"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="MainMenu" type="Button" parent="HUD/CompletionPanel/Content/Buttons"]
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+text = "MAIN ARENA"
+
+[node name="Replay" type="Button" parent="HUD/CompletionPanel/Content/Buttons"]
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+text = "PLAY AGAIN"

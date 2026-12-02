@@ -64,3 +64,10 @@ offset_top = 20.0
 offset_right = 1256.0
 offset_bottom = 58.0
 text = "LEVEL 1 TUTORIAL"
+
+[node name="Level2Button" type="Button" parent="HUD"]
+offset_left = 1020.0
+offset_top = 68.0
+offset_right = 1256.0
+offset_bottom = 106.0
+text = "LEVEL 2: THE GAUNTLET"

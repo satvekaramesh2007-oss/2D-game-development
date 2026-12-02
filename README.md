@@ -11,7 +11,9 @@ character states. No third-party addons or external dependencies are required.
 3. Run the project with **F6** for the current scene or **F5** for the main
    project scene.
 4. Select **Level 1 Tutorial** in the main arena to play the guided training
-   level, or open `scenes/level_1.tscn` and run it directly.
+   level, then continue to Level 2 after completing its objectives. The main
+   arena also has a direct **Level 2: The Gauntlet** option. You can open
+   `scenes/level_1.tscn` or `scenes/level_2.tscn` to run a level directly.
 5. Control the Pulse Warrior:
    - **WASD** — move in four directions.
    - **Space** — dash in the current movement direction (or facing direction).
@@ -43,6 +45,10 @@ damage, or take the safe routes around the marked zones. Hazard waves start
 staggered, speed up after the first enemy is defeated, and overlap after the
 second. The HUD calls out each escalation, and every new pattern starts with
 a fresh warning phase.
+Defeat both enemies to clear Level 2. The completion panel lets you replay the
+gauntlet or return to the main arena; the Level 2 HUD's top-right button also
+returns to the main arena. If the player is defeated, the same panel offers a
+retry or return.
 
 Enemies patrol or pursue the player when they enter their detection range and
 deal contact damage. The Pulse Warrior starts with five health and has a brief
