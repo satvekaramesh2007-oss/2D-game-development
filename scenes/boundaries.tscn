@@ -1,0 +1,27 @@
+[gd_scene load_steps=3 format=3]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal"]
+size = Vector2(1280, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vertical"]
+size = Vector2(24, 720)
+
+[node name="Boundaries" type="StaticBody2D"]
+collision_layer = 1
+collision_mask = 1
+
+[node name="Top" type="CollisionShape2D" parent="."]
+position = Vector2(640, 12)
+shape = SubResource("RectangleShape2D_horizontal")
+
+[node name="Bottom" type="CollisionShape2D" parent="."]
+position = Vector2(640, 708)
+shape = SubResource("RectangleShape2D_horizontal")
+
+[node name="Left" type="CollisionShape2D" parent="."]
+position = Vector2(12, 360)
+shape = SubResource("RectangleShape2D_vertical")
+
+[node name="Right" type="CollisionShape2D" parent="."]
+position = Vector2(1268, 360)
+shape = SubResource("RectangleShape2D_vertical")
