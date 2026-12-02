@@ -2,6 +2,7 @@ class_name PulseWarrior
 extends CharacterBody2D
 
 signal pulse_hit(target: Node2D)
+signal attack_started(charged: bool)
 signal attack_resolved(target: Node2D, damage: int, charged: bool)
 signal dash_started
 signal health_changed(current_health: int, maximum_health: int)
@@ -135,6 +136,7 @@ func _start_pulse() -> void:
 	pulse_tween.tween_property(pulse_area, "scale", Vector2.ONE, duration)
 	pulse_tween.tween_property(pulse_visual, "modulate:a", 0.0, duration)
 	pulse_tween.chain().tween_callback(_finish_pulse)
+	attack_started.emit(pulse_is_charged)
 
 
 func _finish_pulse() -> void:

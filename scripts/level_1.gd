@@ -1,6 +1,9 @@
 extends Node2D
 
-enum TutorialStep { MOVE, DASH, CHARGE, STRIKE, FOLLOWUP, COMPLETE, FAILED }
+enum TutorialStep { MOVE, DASH, APPROACH, CHARGE, ATTACK, SCOUT, FOLLOWUP, COMPLETE, FAILED }
+
+const OBJECTIVE_COUNT := 7
+const MOVEMENT_DISTANCE := 100.0
 
 const ENEMY_SCENE: PackedScene = preload("res://scenes/enemy.tscn")
 
@@ -13,6 +16,7 @@ const ENEMY_SCENE: PackedScene = preload("res://scenes/enemy.tscn")
 @onready var arena_button: Button = $HUD/Arena
 
 var tutorial_step := TutorialStep.MOVE
+var player_start_position: Vector2
 var scout: CharacterBody2D
 var sentry: CharacterBody2D
 
@@ -21,6 +25,7 @@ func _ready() -> void:
 	player.health_changed.connect(_on_player_health_changed)
 	player.attack_charge_changed.connect(_on_player_attack_charge_changed)
 	player.dash_started.connect(_on_player_dash_started)
+	player.attack_started.connect(_on_player_attack_started)
 	player.attack_resolved.connect(_on_attack_resolved)
 	player.died.connect(_on_player_died)
 	retry_button.pressed.connect(_on_retry_pressed)
@@ -28,16 +33,17 @@ func _ready() -> void:
 
 	_on_player_health_changed(player.health, player.max_health)
 	_on_player_attack_charge_changed(player.charge_progress, player.is_nearby_enemy)
+	player_start_position = player.global_position
 	_set_tutorial_step(TutorialStep.MOVE)
 
 	scout = _spawn_enemy("Scout", Vector2(560.0, 360.0), "Pursuer", 2, 120.0, 170.0)
 
 
 func _process(_delta: float) -> void:
-	if tutorial_step == TutorialStep.MOVE and player.global_position.x >= 270.0:
+	if tutorial_step == TutorialStep.MOVE and player.global_position.distance_to(player_start_position) >= MOVEMENT_DISTANCE:
 		_set_tutorial_step(TutorialStep.DASH)
 	elif tutorial_step == TutorialStep.CHARGE and player.charge_progress >= 1.0:
-		_set_tutorial_step(TutorialStep.STRIKE)
+		_set_tutorial_step(TutorialStep.ATTACK)
 
 
 func _spawn_enemy(
@@ -63,17 +69,21 @@ func _set_tutorial_step(step: int) -> void:
 	tutorial_step = step
 	match tutorial_step:
 		TutorialStep.MOVE:
-			tutorial_label.text = "1 / 4  MOVEMENT   Use WASD to move right and approach the scout."
+			tutorial_label.text = "OBJECTIVE 1 / %d  MOVE   Use WASD to move around the arena." % OBJECTIVE_COUNT
 		TutorialStep.DASH:
-			tutorial_label.text = "2 / 4  DASH   Press SPACE to dash closer to the dangerous scout."
+			tutorial_label.text = "OBJECTIVE 2 / %d  DASH   Press SPACE to dash toward the dangerous scout." % OBJECTIVE_COUNT
+		TutorialStep.APPROACH:
+			tutorial_label.text = "OBJECTIVE 3 / %d  APPROACH   Move close to the dangerous scout." % OBJECTIVE_COUNT
 		TutorialStep.CHARGE:
-			tutorial_label.text = "3 / 4  CHARGE   Approach the scout and stay within 180 pixels. Dashing pauses charge."
-		TutorialStep.STRIKE:
-			tutorial_label.text = "4 / 4  ATTACK   Keep charge full, get within pulse range, then press J to release it."
+			tutorial_label.text = "OBJECTIVE 4 / %d  CHARGE   Stay within 180 pixels until the pulse is fully charged." % OBJECTIVE_COUNT
+		TutorialStep.ATTACK:
+			tutorial_label.text = "OBJECTIVE 5 / %d  ATTACK   Get within pulse range and press J to release your charged pulse." % OBJECTIVE_COUNT
+		TutorialStep.SCOUT:
+			tutorial_label.text = "OBJECTIVE 6 / %d  DEFEAT THE SCOUT   Keep close and release charged pulses with J." % OBJECTIVE_COUNT
 		TutorialStep.FOLLOWUP:
-			tutorial_label.text = "SCOUT DEFEATED   Approach the sentry, charge nearby, and press J to attack."
+			tutorial_label.text = "OBJECTIVE 7 / %d  SENTRY   Approach, charge nearby, then press J until it is defeated." % OBJECTIVE_COUNT
 		TutorialStep.COMPLETE:
-			tutorial_label.text = "TUTORIAL COMPLETE   You can keep practicing or return to the arena."
+			tutorial_label.text = "LEVEL 1 COMPLETE!   You finished every movement and combat objective."
 			retry_button.visible = true
 		TutorialStep.FAILED:
 			tutorial_label.text = "PULSE WARRIOR DOWN   Retry the tutorial or return to the arena."
@@ -86,37 +96,40 @@ func _on_player_health_changed(current_health: int, maximum_health: int) -> void
 
 func _on_player_attack_charge_changed(progress: float, enemy_nearby: bool) -> void:
 	var percent := roundi(progress * 100.0)
-	if tutorial_step == TutorialStep.STRIKE and progress < 1.0:
-		if enemy_nearby:
-			charge_label.text = "CHARGE: %d%%  |  Get close before releasing J" % percent
-		else:
-			charge_label.text = "CHARGE: %d%%  |  Stay near an enemy" % percent
-	elif progress >= 1.0:
+	if progress >= 1.0:
 		charge_label.text = "PULSE CHARGE: READY  |  GOLD = DOUBLE DAMAGE"
 	elif enemy_nearby:
-		charge_label.text = "PULSE CHARGE: %d%%" % percent
+		charge_label.text = "ENEMY IN RANGE  |  PULSE CHARGE: %d%%" % percent
 	else:
 		charge_label.text = "PULSE CHARGE: %d%%  |  Stay near an enemy" % percent
 
+	if tutorial_step == TutorialStep.APPROACH and enemy_nearby:
+		_set_tutorial_step(TutorialStep.CHARGE)
+
 	if tutorial_step == TutorialStep.CHARGE and progress >= 1.0:
-		_set_tutorial_step(TutorialStep.STRIKE)
+		_set_tutorial_step(TutorialStep.ATTACK)
 
 
 func _on_player_dash_started() -> void:
 	if tutorial_step == TutorialStep.DASH:
-		_set_tutorial_step(TutorialStep.CHARGE)
+		_set_tutorial_step(TutorialStep.APPROACH)
+
+
+func _on_player_attack_started(charged: bool) -> void:
+	if tutorial_step == TutorialStep.ATTACK and charged:
+		_set_tutorial_step(TutorialStep.SCOUT)
 
 
 func _on_attack_resolved(target: Node2D, damage: int, charged: bool) -> void:
 	var attack_type := "CHARGED PULSE" if charged else "PULSE"
 	combat_label.text = "%s hit %s for %d damage" % [attack_type, target.name, damage]
 
-	if tutorial_step == TutorialStep.STRIKE and target == scout:
-		if charged:
+	if tutorial_step == TutorialStep.SCOUT and target == scout:
+		if target.is_queued_for_deletion():
 			sentry = _spawn_enemy("Sentry", Vector2(1010.0, 360.0), "Patroller", 3, 95.0, 130.0)
 			_set_tutorial_step(TutorialStep.FOLLOWUP)
 		else:
-			tutorial_label.text = "The scout is still standing. Charge near it, then use a charged J pulse."
+			tutorial_label.text = "OBJECTIVE 6 / %d  Scout hit for %d. Stay close, recharge, and attack with J." % [OBJECTIVE_COUNT, damage]
 	elif tutorial_step == TutorialStep.FOLLOWUP and target == sentry and target.is_queued_for_deletion():
 		_set_tutorial_step(TutorialStep.COMPLETE)
 

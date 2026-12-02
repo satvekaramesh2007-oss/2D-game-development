@@ -19,6 +19,9 @@ character states. No third-party addons or external dependencies are required.
 
 Level 1 guides you through movement and dash before introducing a pursuer that
 teaches proximity charging and a patrolling sentry for follow-up combat.
+The tutorial tracks seven objectives, advances the HUD as movement, dash,
+proximity, charging, and attacks are completed, and displays a Level 1
+completion message after both enemies are defeated.
 The tutorial grants the player seven health for the training encounters; the
 standard arena retains the default five health. Its HUD keeps the controls and
 combat basics visible: use WASD to move, approach an enemy and stay within 180
