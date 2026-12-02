@@ -21,10 +21,14 @@ invulnerability window after being hit; a dash also avoids contact damage.
 The HUD shows remaining health and pulse charge. Stay within 180 pixels of a
 living enemy to fully charge the next pulse over 2.5 seconds; dashing pauses
 charge gain, and moving away lets charge fade. A fully charged pulse glows gold
-and deals double damage. Use the pulse to damage enemies (pursuers take two
-uncharged hits, while the patroller takes three). The pulse detects bodies in
-the `damageable` group that implement `take_damage(amount)`. The player scene
-emits `pulse_hit(target)` when a target is hit.
+and deals double damage. Press **J** to release an expanding pulse: it damages
+each enemy only once per attack, knocks enemies back, and displays their
+remaining health. The attack animation and HUD report the damage dealt.
+Uncharged pulses deal one damage (pursuers take two hits, while the patroller
+takes three); a charged pulse deals two. The pulse detects bodies in the
+`damageable` group that implement `take_damage(amount)`. The player scene emits
+`pulse_hit(target)` and `attack_resolved(target, damage, charged)` when an
+enemy is hit.
 
 ## Project layout
 

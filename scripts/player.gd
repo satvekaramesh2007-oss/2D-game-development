@@ -2,6 +2,7 @@ class_name PulseWarrior
 extends CharacterBody2D
 
 signal pulse_hit(target: Node2D)
+signal attack_resolved(target: Node2D, damage: int, charged: bool)
 signal health_changed(current_health: int, maximum_health: int)
 signal attack_charge_changed(progress: float, enemy_nearby: bool)
 signal died
@@ -18,6 +19,9 @@ signal died
 @export var invulnerability_duration: float = 0.7
 @export var charge_duration: float = 2.5
 @export var charge_decay_rate: float = 0.5
+@export var charged_damage_multiplier: int = 2
+@export var attack_knockback: float = 260.0
+@export var attack_duration: float = 0.28
 
 @onready var visual: Node2D = $Visual
 @onready var charge_detection: Area2D = $ChargeDetection
@@ -44,6 +48,8 @@ var is_dead := false
 var charge_progress := 0.0
 var is_nearby_enemy := false
 var pulse_is_charged := false
+var attack_damage := 0
+var hit_targets: Dictionary = {}
 var last_charge_display_percent := -1
 var last_charge_display_enemy_nearby := false
 
@@ -104,24 +110,28 @@ func _start_pulse() -> void:
 		return
 
 	pulse_is_charged = charge_progress >= 1.0
+	attack_damage = maxi(0, pulse_damage) * (maxi(1, charged_damage_multiplier) if pulse_is_charged else 1)
+	hit_targets.clear()
 	if pulse_is_charged:
 		charge_progress = 0.0
 		_update_charge_feedback()
 		_emit_attack_charge_changed_if_needed()
 
 	pulse_cooldown_remaining = pulse_cooldown
-	pulse_animation_remaining = 0.2
+	var duration := maxf(attack_duration, 0.01)
+	pulse_animation_remaining = duration
 	pulse_area.monitoring = true
 	pulse_area.scale = Vector2(0.08, 0.08)
 	pulse_visual.modulate.a = 0.9
 	pulse_visual.default_color = Color(1.0, 0.72, 0.2, 0.95) if pulse_is_charged else Color(0.25, 0.9, 1.0, 0.9)
+	core.modulate = pulse_visual.default_color
 
 	if pulse_tween and pulse_tween.is_running():
 		pulse_tween.kill()
 
 	pulse_tween = create_tween().set_parallel(true)
-	pulse_tween.tween_property(pulse_area, "scale", Vector2.ONE, 0.22)
-	pulse_tween.tween_property(pulse_visual, "modulate:a", 0.0, 0.22)
+	pulse_tween.tween_property(pulse_area, "scale", Vector2.ONE, duration)
+	pulse_tween.tween_property(pulse_visual, "modulate:a", 0.0, duration)
 	pulse_tween.chain().tween_callback(_finish_pulse)
 
 
@@ -130,6 +140,7 @@ func _finish_pulse() -> void:
 	pulse_area.scale = Vector2(0.08, 0.08)
 	pulse_is_charged = false
 	pulse_visual.default_color = Color(0.25, 0.9, 1.0, 0.9)
+	core.modulate = Color.WHITE
 
 
 func _update_attack_charge(delta: float) -> void:
@@ -203,10 +214,15 @@ func _update_animation() -> void:
 	right_leg.rotation = -stride
 	left_arm.rotation = -stride * 0.7
 	right_arm.rotation = stride * 0.7
-	core.scale = Vector2.ONE * (1.0 + sin(animation_clock * 7.0) * 0.08)
+	var charge_glow := 1.0 + charge_progress * 0.25
+	core.scale = Vector2.ONE * (1.0 + sin(animation_clock * 7.0) * 0.08) * charge_glow
 
 	if pulse_animation_remaining > 0.0:
-		visual.rotation = -0.18 if facing_direction.x >= 0.0 else 0.18
+		var attack_progress := 1.0 - pulse_animation_remaining / maxf(attack_duration, 0.01)
+		var swing := sin(attack_progress * PI)
+		visual.rotation = (-0.12 + swing * 0.22) if facing_direction.x >= 0.0 else (0.12 - swing * 0.22)
+		left_arm.rotation = -0.7 - swing * 1.1
+		right_arm.rotation = 0.7 + swing * 1.1
 	elif dash_remaining > 0.0:
 		visual.rotation = -0.12 if facing_direction.x >= 0.0 else 0.12
 	else:
@@ -214,8 +230,20 @@ func _update_animation() -> void:
 
 
 func _on_pulse_body_entered(body: Node2D) -> void:
-	if not body.is_in_group("damageable") or not body.has_method("take_damage"):
+	if (
+		not body.is_in_group("damageable")
+		or not body.has_method("take_damage")
+		or body.is_queued_for_deletion()
+		or hit_targets.has(body.get_instance_id())
+	):
 		return
 
-	body.call("take_damage", pulse_damage * (2 if pulse_is_charged else 1))
+	hit_targets[body.get_instance_id()] = true
+	body.call("take_damage", attack_damage)
+	if body.has_method("apply_knockback"):
+		var knockback_direction := (body.global_position - global_position).normalized()
+		if knockback_direction == Vector2.ZERO:
+			knockback_direction = facing_direction
+		body.call("apply_knockback", knockback_direction, attack_knockback)
 	pulse_hit.emit(body)
+	attack_resolved.emit(body, attack_damage, pulse_is_charged)

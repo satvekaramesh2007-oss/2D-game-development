@@ -3,11 +3,13 @@ extends Node2D
 @onready var player: PulseWarrior = $Player
 @onready var health_label: Label = $HUD/Health
 @onready var charge_label: Label = $HUD/Charge
+@onready var combat_label: Label = $HUD/Combat
 
 
 func _ready() -> void:
 	player.health_changed.connect(_on_player_health_changed)
 	player.attack_charge_changed.connect(_on_player_attack_charge_changed)
+	player.attack_resolved.connect(_on_attack_resolved)
 	player.died.connect(_on_player_died)
 	_on_player_health_changed(player.health, player.max_health)
 	_on_player_attack_charge_changed(player.charge_progress, player.is_nearby_enemy)
@@ -25,6 +27,11 @@ func _on_player_attack_charge_changed(progress: float, enemy_nearby: bool) -> vo
 		charge_label.text = "PULSE CHARGE: %d%%" % percent
 	else:
 		charge_label.text = "PULSE CHARGE: %d%% - STAY NEAR AN ENEMY" % percent
+
+
+func _on_attack_resolved(target: Node2D, damage: int, charged: bool) -> void:
+	var attack_type := "CHARGED PULSE" if charged else "PULSE"
+	combat_label.text = "%s hit %s for %d damage" % [attack_type, target.name, damage]
 
 
 func _on_player_died() -> void:

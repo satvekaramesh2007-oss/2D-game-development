@@ -48,5 +48,12 @@ offset_left = 24.0
 offset_top = 88.0
 offset_right = 1000.0
 offset_bottom = 118.0
-text = "WASD: Move    SPACE: Dash    J: Pulse    Stay near enemies to charge a stronger pulse"
+text = "WASD: Move    SPACE: Dash    J: Pulse    Charge near enemies for a stronger attack"
 theme_override_colors/font_color = Color(0.68, 0.76, 0.9, 1)
+
+[node name="Combat" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 120.0
+offset_right = 500.0
+offset_bottom = 150.0
+theme_override_colors/font_color = Color(1, 0.78, 0.35, 1)

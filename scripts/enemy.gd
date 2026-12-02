@@ -11,6 +11,7 @@ extends CharacterBody2D
 @onready var detection_area: Area2D = $DetectionArea
 @onready var contact_area: Area2D = $ContactArea
 @onready var visual: Node2D = $Visual
+@onready var health_fill: Polygon2D = $HealthBar/Fill
 
 var health: int
 var target: Node2D
@@ -19,6 +20,8 @@ var patrol_direction := 1.0
 var contact_cooldown_remaining := 0.0
 var animation_clock := 0.0
 var damage_tween: Tween
+var knockback_velocity := Vector2.ZERO
+var knockback_remaining := 0.0
 
 
 func _ready() -> void:
@@ -26,6 +29,7 @@ func _ready() -> void:
 	patrol_origin_x = global_position.x
 	detection_area.body_entered.connect(_on_detection_body_entered)
 	detection_area.body_exited.connect(_on_detection_body_exited)
+	_update_health_bar()
 
 
 func _physics_process(delta: float) -> void:
@@ -36,7 +40,11 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(target) and global_position.distance_to(target.global_position) > detection_range:
 		target = null
 
-	if is_instance_valid(target):
+	if knockback_remaining > 0.0:
+		knockback_remaining = maxf(0.0, knockback_remaining - delta)
+		knockback_velocity = knockback_velocity.move_toward(Vector2.ZERO, 1100.0 * delta)
+		velocity = knockback_velocity
+	elif is_instance_valid(target):
 		var direction := global_position.direction_to(target.global_position)
 		velocity = direction * speed
 	else:
@@ -48,7 +56,7 @@ func _physics_process(delta: float) -> void:
 			patrol_direction *= -1.0
 
 	move_and_slide()
-	if movement_style == "Patroller" and target == null and is_on_wall():
+	if movement_style == "Patroller" and target == null and knockback_remaining <= 0.0 and is_on_wall():
 		patrol_direction *= -1.0
 
 	if contact_cooldown_remaining == 0.0:
@@ -67,6 +75,7 @@ func take_damage(amount: int) -> void:
 		return
 
 	health = maxi(0, health - amount)
+	_update_health_bar()
 	if health == 0:
 		queue_free()
 		return
@@ -76,6 +85,18 @@ func take_damage(amount: int) -> void:
 	visual.modulate = Color(1.0, 0.35, 0.35, 1.0)
 	damage_tween = create_tween()
 	damage_tween.tween_property(visual, "modulate", Color.WHITE, 0.16)
+
+
+func apply_knockback(direction: Vector2, strength: float) -> void:
+	if health <= 0 or direction == Vector2.ZERO or strength <= 0.0:
+		return
+
+	knockback_velocity = direction.normalized() * strength
+	knockback_remaining = 0.16
+
+
+func _update_health_bar() -> void:
+	health_fill.scale.x = clampf(float(health) / float(maxi(max_health, 1)), 0.0, 1.0)
 
 
 func _on_detection_body_entered(body: Node2D) -> void:
